@@ -157,17 +157,15 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 }
 
-/// The iQ mark (from the app icon). Swap for the full "iQ Training®"
-/// logo file once it's in assets/brand/.
+/// The full white "iQ Training®" logo, for navy backgrounds.
 class Logo extends StatelessWidget {
-  const Logo({super.key, this.size = 24, this.color = Colors.white});
+  const Logo({super.key, this.size = 24});
   final double size;
-  final Color color;
 
   @override
   Widget build(BuildContext context) => Semantics(
         label: 'iQ Training',
         image: true,
-        child: Image.asset('assets/brand/mark.png', height: size * 1.6),
+        child: Image.asset('assets/brand/logo_white.png', height: size * 1.4),
       );
 }

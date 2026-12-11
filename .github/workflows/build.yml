@@ -35,6 +35,13 @@ jobs:
           sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' "$f"
           sed -i 's/android:label="iq_training"/android:label="IQ Training"/' "$f"
           cat "$f"
+      # Own app ID, so it can't clash with other IQ apps on the same phone.
+      - name: Set Android app ID
+        run: |
+          for g in android/app/build.gradle.kts android/app/build.gradle; do
+            [ -f "$g" ] && sed -i 's/applicationId = "uk.co.iqtraining.iq_training"/applicationId = "uk.co.iqtraining.learner"/; s/applicationId "uk.co.iqtraining.iq_training"/applicationId "uk.co.iqtraining.learner"/' "$g" && grep -n applicationId "$g"
+          done
+          grep -rq 'uk.co.iqtraining.learner' android/app/build.gradle* || { echo "::error::applicationId not changed"; exit 1; }
       - run: flutter pub get
       - name: Analyze
         run: |

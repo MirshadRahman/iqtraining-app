@@ -43,6 +43,10 @@ jobs:
           done
           grep -rq 'uk.co.iqtraining.learner' android/app/build.gradle* || { echo "::error::applicationId not changed"; exit 1; }
       - run: flutter pub get
+      - name: App icon and splash screen
+        run: |
+          dart run flutter_launcher_icons
+          dart run flutter_native_splash:create
       - name: Analyze
         run: |
           set +e
@@ -111,4 +115,8 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'Choose a photo to upload to your course.'" "$p"
           /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'Record video to upload to your course.'" "$p"
       - run: flutter pub get
+      - name: App icon and splash screen
+        run: |
+          dart run flutter_launcher_icons
+          dart run flutter_native_splash:create
       - run: flutter build ios --simulator --debug

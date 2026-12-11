@@ -157,26 +157,17 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 }
 
-/// Text wordmark: "iQ Training®" with the Q in mint.
+/// The iQ mark (from the app icon). Swap for the full "iQ Training®"
+/// logo file once it's in assets/brand/.
 class Logo extends StatelessWidget {
   const Logo({super.key, this.size = 24, this.color = Colors.white});
   final double size;
   final Color color;
 
   @override
-  Widget build(BuildContext context) {
-    return Text.rich(
-      TextSpan(
-        style: TextStyle(
-            color: color, fontSize: size, fontWeight: FontWeight.w700, letterSpacing: -.3),
-        children: [
-          const TextSpan(text: 'i'),
-          const TextSpan(text: 'Q', style: TextStyle(color: Brand.mint)),
-          const TextSpan(text: ' Training'),
-          TextSpan(text: '®', style: TextStyle(fontSize: size * .38)),
-        ],
-      ),
-      semanticsLabel: 'iQ Training',
-    );
-  }
+  Widget build(BuildContext context) => Semantics(
+        label: 'iQ Training',
+        image: true,
+        child: Image.asset('assets/brand/mark.png', height: size * 1.6),
+      );
 }

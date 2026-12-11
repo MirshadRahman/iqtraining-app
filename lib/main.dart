@@ -57,7 +57,8 @@ class _Splash extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Scaffold(
-        backgroundColor: Brand.navy,
+        // Same navy as the launch screen, so there's no flash.
+        backgroundColor: Color(0xFF25335F),
         body: Center(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Logo(size: 30),

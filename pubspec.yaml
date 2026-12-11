@@ -22,6 +22,30 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.14.3
+  flutter_native_splash: ^2.4.4
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/brand/
+
+# App icon (run in CI after `flutter create`).
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  remove_alpha_ios: true
+  image_path: "assets/brand/icon.png"
+  adaptive_icon_background: "#25335F"
+  adaptive_icon_foreground: "assets/brand/icon_foreground.png"
+  min_sdk_android: 21
+
+# Launch screen: the iQ mark on navy.
+flutter_native_splash:
+  color: "#25335F"
+  image: "assets/brand/splash.png"
+  android_12:
+    color: "#25335F"
+    image: "assets/brand/splash_android12.png"
+    icon_background_color: "#25335F"
+  fullscreen: false

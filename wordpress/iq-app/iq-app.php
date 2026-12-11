@@ -2,7 +2,7 @@
 /**
  * Plugin Name: IQ Training App
  * Description: Learner API for the IQ Training mobile app (sign in, courses, progress, mark complete, certificates) and app mode for pages the app opens.
- * Version: 1.0.2
+ * Version: 1.0.3
  * Requires PHP: 7.4
  * Author: Mirshad Rahman
  *
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'IQAPP_VERSION', '1.0.2' );
+define( 'IQAPP_VERSION', '1.0.3' );
 define( 'IQAPP_NS', 'iq-app/v1' );
 define( 'IQAPP_TOKEN_DAYS', 180 );
 
@@ -657,6 +657,143 @@ function iqapp_routes() {
 		)
 	);
 }
+
+/* -------------------------------------------------------------------------
+ * Help & support: the app talks to the same help system as the dashboard
+ * (iq-help/v1 in the IQ Dashboard plugin), run here as the signed-in
+ * learner, so tickets, staff replies, emails and badges all stay the same.
+ * ---------------------------------------------------------------------- */
+
+function iqapp_help_call( $method, $route, $params = array() ) {
+	if ( ! post_type_exists( 'iq_help_request' ) ) {
+		return iqapp_err( 'iqapp_no_help', 'Help isn\'t available right now.', 503 );
+	}
+	$req = new WP_REST_Request( $method, '/iq-help/v1' . $route );
+	if ( 'GET' === $method ) {
+		$req->set_query_params( $params );
+	} else {
+		$req->set_header( 'content-type', 'application/json' );
+		$req->set_body( wp_json_encode( $params ) );
+		$req->set_body_params( $params );
+	}
+	$res = rest_do_request( $req );
+	if ( $res->is_error() ) {
+		$err = $res->as_error();
+		return iqapp_err( 'iqapp_help', $err->get_error_message() ? $err->get_error_message() : 'Something went wrong. Please try again.', $res->get_status() );
+	}
+	return $res->get_data();
+}
+
+/** The message text under every name the help module might read it by. */
+function iqapp_help_text( $text ) {
+	$text = trim( (string) $text );
+	return array(
+		'message' => $text,
+		'text'    => $text,
+		'body'    => $text,
+		'content' => $text,
+	);
+}
+
+add_action(
+	'rest_api_init',
+	function () {
+		$auth = 'iqapp_must_login';
+		register_rest_route(
+			IQAPP_NS,
+			'/help/requests',
+			array(
+				array(
+					'methods'             => 'GET',
+					'permission_callback' => $auth,
+					'callback'            => function () {
+						return iqapp_help_call( 'GET', '/requests', array( 'scope' => 'me' ) );
+					},
+				),
+				array(
+					'methods'             => 'POST',
+					'permission_callback' => $auth,
+					'callback'            => function ( WP_REST_Request $r ) {
+						$text = trim( (string) $r->get_param( 'message' ) );
+						if ( '' === $text ) {
+							return iqapp_err( 'iqapp_empty', 'Please write a message so we know how to help.', 400 );
+						}
+						$topic   = sanitize_key( (string) $r->get_param( 'topic' ) );
+						$subject = wp_html_excerpt( preg_replace( '/\s+/', ' ', $text ), 90, '…' );
+						$params  = array_merge(
+							iqapp_help_text( $text ),
+							array(
+								'topic'   => $topic,
+								'subject' => $subject,
+								'scope'   => 'me',
+							)
+						);
+						$out = iqapp_help_call( 'POST', '/requests', $params );
+						// Unknown topic on an older help module: send it as the closest known one.
+						if ( is_wp_error( $out ) && in_array( $topic, array( 'teams', 'other' ), true ) ) {
+							$params['topic'] = 'teams' === $topic ? 'access' : 'technical';
+							$out             = iqapp_help_call( 'POST', '/requests', $params );
+						}
+						return $out;
+					},
+				),
+			)
+		);
+		register_rest_route(
+			IQAPP_NS,
+			'/help/requests/(?P<id>\d+)',
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => $auth,
+				'callback'            => function ( WP_REST_Request $r ) {
+					$q = array();
+					if ( $r->get_param( 'after' ) ) {
+						$q['after'] = absint( $r->get_param( 'after' ) );
+					}
+					return iqapp_help_call( 'GET', '/requests/' . absint( $r['id'] ), $q );
+				},
+			)
+		);
+		register_rest_route(
+			IQAPP_NS,
+			'/help/requests/(?P<id>\d+)/messages',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $auth,
+				'callback'            => function ( WP_REST_Request $r ) {
+					$text = trim( (string) $r->get_param( 'message' ) );
+					if ( '' === $text ) {
+						return iqapp_err( 'iqapp_empty', 'Write a message first.', 400 );
+					}
+					return iqapp_help_call( 'POST', '/requests/' . absint( $r['id'] ) . '/messages', iqapp_help_text( $text ) );
+				},
+			)
+		);
+		register_rest_route(
+			IQAPP_NS,
+			'/help/requests/(?P<id>\d+)/status',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $auth,
+				'callback'            => function ( WP_REST_Request $r ) {
+					$status = 'resolved' === $r->get_param( 'status' ) ? 'resolved' : 'open';
+					return iqapp_help_call( 'POST', '/requests/' . absint( $r['id'] ) . '/status', array( 'status' => $status ) );
+				},
+			)
+		);
+		register_rest_route(
+			IQAPP_NS,
+			'/help/unread',
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => $auth,
+				'callback'            => function () {
+					return iqapp_help_call( 'GET', '/unread' );
+				},
+			)
+		);
+	}
+);
 
 function iqapp_route_login( WP_REST_Request $r ) {
 	$login    = trim( (string) $r->get_param( 'username' ) );

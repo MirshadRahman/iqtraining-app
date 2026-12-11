@@ -151,6 +151,18 @@ class Api {
 
   Future<Json> certificates() => get('/certificates');
 
+  // Help & support (same tickets as the dashboard's Help page).
+  Future<Json> helpRequests() => get('/help/requests');
+  Future<Json> helpRequest(int id) => get('/help/requests/$id');
+  Future<Json> helpCreate(String topic, String message) =>
+      post('/help/requests', {'topic': topic, 'message': message});
+  Future<Json> helpReply(int id, String message) =>
+      post('/help/requests/$id/messages', {'message': message});
+  Future<Json> helpStatus(int id, bool resolved) =>
+      post('/help/requests/$id/status', {'status': resolved ? 'resolved' : 'open'});
+  Future<int> helpUnread() async =>
+      ((await get('/help/unread'))['count'] as num?)?.toInt() ?? 0;
+
   /// A one-time link that signs the web view in and opens [path].
   Future<String> webSession(String path) async =>
       (await post('/web-session', {'path': path}))['url'] as String;

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -35,10 +37,21 @@ class _ShellState extends State<Shell> {
   int _tab = 0;
   final _visited = <int>{0};
 
+  Timer? _helpPoll;
+
   @override
   void initState() {
     super.initState();
     CoursesModel.instance.load();
+    HelpUnread.instance.refresh();
+    _helpPoll = Timer.periodic(
+        const Duration(seconds: 60), (_) => HelpUnread.instance.refresh());
+  }
+
+  @override
+  void dispose() {
+    _helpPoll?.cancel();
+    super.dispose();
   }
 
   void _goTo(int tab) => setState(() {
@@ -47,11 +60,20 @@ class _ShellState extends State<Shell> {
       });
 
   /// Sleek rounded line icons; the selected tab is teal and a touch bolder.
-  NavigationDestination _dest(String icon, String label) => NavigationDestination(
-        icon: LineIcon(icon, size: 25, color: Brand.muted, stroke: 1.5),
-        selectedIcon: LineIcon(icon, size: 25, color: Brand.teal, stroke: 2),
-        label: label,
-      );
+  NavigationDestination _dest(String icon, String label, {int badge = 0}) {
+    Widget wrap(Widget w) => badge > 0
+        ? Badge(
+            label: Text('$badge'),
+            backgroundColor: const Color(0xFFE5484D),
+            child: w,
+          )
+        : w;
+    return NavigationDestination(
+      icon: wrap(LineIcon(icon, size: 25, color: Brand.muted, stroke: 1.5)),
+      selectedIcon: wrap(LineIcon(icon, size: 25, color: Brand.teal, stroke: 2)),
+      label: label,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -90,7 +112,9 @@ class _ShellState extends State<Shell> {
                     color: states.contains(WidgetState.selected) ? Brand.navy : Brand.muted,
                   )),
             ),
-            child: NavigationBar(
+            child: ListenableBuilder(
+              listenable: HelpUnread.instance,
+              builder: (context, _) => NavigationBar(
               selectedIndex: _tab,
               onDestinationSelected: _goTo,
               backgroundColor: Colors.white,
@@ -101,9 +125,10 @@ class _ShellState extends State<Shell> {
                 _dest(LineIcons.home, 'Home'),
                 _dest(LineIcons.book, 'Courses'),
                 _dest(LineIcons.award, 'Certificates'),
-                _dest(LineIcons.chat, 'Help'),
+                _dest(LineIcons.chat, 'Help', badge: HelpUnread.instance.count),
                 _dest(LineIcons.user, 'Account'),
               ],
+            ),
             ),
           ),
         ),

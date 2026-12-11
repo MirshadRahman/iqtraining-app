@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../config.dart';
 import '../courses_model.dart';
@@ -9,6 +8,7 @@ import 'certificates.dart';
 import 'courses.dart';
 import 'help.dart';
 import 'home.dart';
+import '../widgets/line_icon.dart';
 
 /// Lets a tab switch to another tab ("See all" on Home).
 class ShellScope extends InheritedWidget {
@@ -46,12 +46,10 @@ class _ShellState extends State<Shell> {
         _visited.add(tab);
       });
 
-  /// Sleek light-weight line icons; the selected tab is teal.
-  NavigationDestination _dest(
-          IconData Function([PhosphorIconsStyle]) icon, String label) =>
-      NavigationDestination(
-        icon: Icon(icon(PhosphorIconsStyle.light), size: 25, color: Brand.muted),
-        selectedIcon: Icon(icon(PhosphorIconsStyle.regular), size: 25, color: Brand.teal),
+  /// Sleek rounded line icons; the selected tab is teal and a touch bolder.
+  NavigationDestination _dest(String icon, String label) => NavigationDestination(
+        icon: LineIcon(icon, size: 25, color: Brand.muted, stroke: 1.5),
+        selectedIcon: LineIcon(icon, size: 25, color: Brand.teal, stroke: 2),
         label: label,
       );
 
@@ -100,11 +98,11 @@ class _ShellState extends State<Shell> {
               indicatorColor: Colors.transparent,
               height: 64,
               destinations: [
-                _dest(PhosphorIcons.house, 'Home'),
-                _dest(PhosphorIcons.bookOpen, 'Courses'),
-                _dest(PhosphorIcons.medal, 'Certificates'),
-                _dest(PhosphorIcons.chatCircle, 'Help'),
-                _dest(PhosphorIcons.user, 'Account'),
+                _dest(LineIcons.home, 'Home'),
+                _dest(LineIcons.book, 'Courses'),
+                _dest(LineIcons.award, 'Certificates'),
+                _dest(LineIcons.chat, 'Help'),
+                _dest(LineIcons.user, 'Account'),
               ],
             ),
           ),

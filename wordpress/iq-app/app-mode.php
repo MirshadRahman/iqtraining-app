@@ -60,7 +60,8 @@ add_action(
 		}
 		echo '<style id="iq-app-css">'
 			. '.iq-app .elementor-location-header,.iq-app .elementor-location-footer,'
-			. '.iq-app #masthead,.iq-app .site-footer{display:none!important}'
+			. '.iq-app #masthead,.iq-app .site-footer,#cmplz-cookiebanner-container,.cmplz-cookiebanner,'
+			. '#cmplz-manage-consent,.cmplz-manage-consent{display:none!important}'
 			. '</style>';
 	}
 );

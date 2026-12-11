@@ -50,7 +50,8 @@ class AppConfig {
   static const hideChromeCss =
       '.elementor-location-header,.elementor-location-footer,'
       '#masthead,header.site-header,footer.site-footer,#iqa-chat,'
-      '#gt_float_wrapper,.iqd-tabbar,.iqd-mbar'
+      '#gt_float_wrapper,.iqd-tabbar,.iqd-mbar,#cmplz-cookiebanner-container,'
+      '.cmplz-cookiebanner,#cmplz-manage-consent,.cmplz-manage-consent'
       '{display:none!important}';
 }
 

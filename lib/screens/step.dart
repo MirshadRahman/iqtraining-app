@@ -48,6 +48,20 @@ class _StepScreenState extends State<StepScreen> {
     setState(() => _error = null);
     try {
       final data = await Api.instance.step(widget.stepId, widget.courseId);
+      final step = Map<String, dynamic>.from(data['step'] as Map);
+      if (step['type'] == 'lesson' && step['children'] == null) {
+        // Older plugin: take the lesson's topics from the course outline.
+        try {
+          final outline = await Api.instance.course(widget.courseId);
+          for (final l in (outline['lessons'] as List? ?? [])) {
+            final lesson = Map<String, dynamic>.from(l as Map);
+            if ((lesson['id'] as num).toInt() == widget.stepId) {
+              step['children'] = lesson['children'] ?? [];
+            }
+          }
+          data['step'] = step;
+        } on ApiException catch (_) {}
+      }
       if (mounted) setState(() => _data = data);
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
@@ -560,8 +574,7 @@ class _LessonContent extends StatelessWidget {
   String _page() {
     final video = _videoEmbed(this.video);
     final body = html.trim().isEmpty && video == null && children.isEmpty
-        ? '<p class="empty">This lesson is best viewed on the website.</p>'
-            '<p><a class="btn" href="${AppConfig.baseUrl}${webPath ?? ''}">Open lesson</a></p>'
+        ? '<p class="empty">There\'s nothing to read on this step. Tap Mark complete to carry on.</p>'
         : html;
     return '''<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

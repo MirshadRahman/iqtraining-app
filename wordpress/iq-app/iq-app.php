@@ -2,7 +2,7 @@
 /**
  * Plugin Name: IQ Training App
  * Description: Learner API for the IQ Training mobile app (sign in, courses, progress, mark complete, certificates) and app mode for pages the app opens.
- * Version: 1.0.1
+ * Version: 1.0.2
  * Requires PHP: 7.4
  * Author: Mirshad Rahman
  *
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'IQAPP_VERSION', '1.0.1' );
+define( 'IQAPP_VERSION', '1.0.2' );
 define( 'IQAPP_NS', 'iq-app/v1' );
 define( 'IQAPP_TOKEN_DAYS', 180 );
 

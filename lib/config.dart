@@ -6,22 +6,19 @@ class AppConfig {
   static const host = 'iqtraining.co.uk';
   static const baseUrl = 'https://iqtraining.co.uk';
 
-  /// Appended to the webview user agent. The WordPress snippet looks for
-  /// "IQTrainingApp" to switch the site into app mode.
-  static const userAgentTag = 'IQTrainingApp/1.0';
+  /// The learner API from the "IQ Training App" WordPress plugin.
+  static const apiBase = '$baseUrl/wp-json/iq-app/v1';
 
-  /// TODO: replace with the IQ Training brand colour.
-  static const brandColor = Color(0xFF0B2545);
+  /// Appended to the web view user agent. The plugin's app mode looks for
+  /// "IQTrainingApp" to hide the site header and footer.
+  static const userAgentTag = 'IQTrainingApp/2.0';
 
-  /// First screen, and where blocked pages bounce to.
-  static const startPath = '/user-dashboard/my-courses/';
-  static const loginPath = '/login/';
-
-  static const tabs = <AppTab>[
-    AppTab('My Courses', Icons.school_outlined, '/user-dashboard/my-courses/'),
-    AppTab('Dashboard', Icons.dashboard_outlined, '/user-dashboard/'),
-    AppTab('Help', Icons.help_outline, '/frequently-asked-questions/'),
-  ];
+  /// Pages the app opens in its signed-in web view.
+  static const helpPath = '/user-dashboard/help/';
+  static const accountPath = '/user-dashboard/my-account/';
+  static const ordersPath = '/my-account/orders/';
+  static const forgotPasswordUrl = '$baseUrl/login/';
+  static const browseCoursesUrl = '$baseUrl/courses/';
 
   /// Sales pages that must not open inside the app (store rules on selling
   /// digital content). Exact matches only: LearnDash lessons also live under
@@ -31,11 +28,12 @@ class AppConfig {
     '/courses/',
     '/course-bundles/',
     '/teams-training/',
+    '/membership/',
     '/shop/',
   ];
   static const blockedPathPrefixes = <String>['/product-category/'];
 
-  /// External hosts that must stay inside the webview so the printed
+  /// External hosts that must stay inside the web view so the printed
   /// certificate checkout can finish (payment pages and their redirects).
   static const inAppHosts = <String>[
     'paypal.com',
@@ -47,16 +45,30 @@ class AppConfig {
     'opayo.co.uk',
   ];
 
-  /// Hides the website header and footer; the app has its own navigation.
+  /// Hides the website header, footer, chat bubble and language switcher in
+  /// the web view; the app has its own navigation.
   static const hideChromeCss =
       '.elementor-location-header,.elementor-location-footer,'
-      '#masthead,header.site-header,footer.site-footer'
+      '#masthead,header.site-header,footer.site-footer,#iqa-chat,'
+      '#gt_float_wrapper,.iqd-tabbar,.iqd-mbar'
       '{display:none!important}';
 }
 
-class AppTab {
-  const AppTab(this.label, this.icon, this.path);
-  final String label;
-  final IconData icon;
-  final String path;
+/// IQ Training brand colours.
+class Brand {
+  static const navy = Color(0xFF182449);
+  static const navy2 = Color(0xFF24325F);
+  static const teal = Color(0xFF347B7B);
+  static const tealDark = Color(0xFF24605F);
+  static const mint = Color(0xFF9ED8CE);
+  static const mintSoft = Color(0xFFE6F3F0);
+  static const bg = Color(0xFFF4F6F9);
+  static const line = Color(0xFFE3E7EF);
+  static const border = Color(0xFFD5DBE6);
+  static const muted = Color(0xFF5A6478);
+  static const grey = Color(0xFF9AA3B5);
+  static const gold = Color(0xFF9A6B0E);
+  static const goldSoft = Color(0xFFFBF3DD);
+  static const red = Color(0xFFB4372F);
+  static const green = Color(0xFF2FA57A);
 }

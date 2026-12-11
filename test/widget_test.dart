@@ -33,13 +33,4 @@ void main() {
     expect(go('mailto:info@iqtraining.co.uk'), LinkAction.external);
     expect(go('tel:01234567890'), LinkAction.external);
   });
-
-  test('tabs follow the current page', () {
-    Uri u(String p) => Uri.parse('https://iqtraining.co.uk$p');
-    expect(tabIndexFor(u('/user-dashboard/my-courses/')), 0);
-    expect(tabIndexFor(u('/user-dashboard/')), 1);
-    expect(tabIndexFor(u('/user-dashboard/orders/')), 1);
-    expect(tabIndexFor(u('/frequently-asked-questions/')), 2);
-    expect(tabIndexFor(u('/courses/some-course/')), isNull);
-  });
 }

@@ -1,11 +1,9 @@
 <?php
 /**
- * Plugin Name: IQ Training App Mode
- * Description: Adjusts the site when it is opened inside the IQ Training mobile app: hides the header and footer, and keeps course sales out of the app.
- * Version: 1.0.0
- *
- * Install as a single-file plugin (wp-content/plugins/iq-training-app-mode.php)
- * or paste the code below the header into a Code Snippets entry.
+ * App mode for pages opened inside the app's web view (quizzes, certificate
+ * PDF, printed-certificate checkout, help): hides the site header and footer
+ * and keeps course sales out of the app. Loaded by iq-app.php.
+ * Physical products allowed in the app: printed certificate #12692.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -18,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Example: array( 12345 )
  */
 function iq_app_allowed_product_ids() {
-	return array();
+	return (array) apply_filters( 'iq_app_allowed_product_ids', array( 12692 ) );
 }
 
 /** Where the app sends people instead of sales pages. */

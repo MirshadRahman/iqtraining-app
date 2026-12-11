@@ -1,7 +1,7 @@
 name: iq_training
-description: IQ Training learner app (webview shell around iqtraining.co.uk).
+description: IQ Training learner app (native screens over the LearnDash learner API).
 publish_to: none
-version: 1.0.0+1
+version: 2.0.0+2
 
 environment:
   sdk: ^3.5.0
@@ -14,6 +14,9 @@ dependencies:
   http: ^1.2.0
   path_provider: ^2.1.0
   open_filex: ^4.5.0
+  flutter_secure_storage: ^9.2.2
+  google_fonts: ^6.2.1
+  audioplayers: ^6.1.0
 
 dev_dependencies:
   flutter_test:

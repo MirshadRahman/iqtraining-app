@@ -49,19 +49,3 @@ LinkAction classifyLink(Uri uri, {required bool userClick}) {
   if (_isInAppHost(uri.host)) return LinkAction.allow;
   return userClick ? LinkAction.external : LinkAction.allow;
 }
-
-/// Which bottom tab a URL belongs to, or null to leave the selection alone.
-int? tabIndexFor(Uri uri) {
-  if (!isInternalHost(uri.host)) return null;
-  final path = _withSlash(uri.path);
-  int? best;
-  var bestLength = 0;
-  for (var i = 0; i < AppConfig.tabs.length; i++) {
-    final tabPath = AppConfig.tabs[i].path;
-    if (path.startsWith(tabPath) && tabPath.length > bestLength) {
-      best = i;
-      bestLength = tabPath.length;
-    }
-  }
-  return best;
-}

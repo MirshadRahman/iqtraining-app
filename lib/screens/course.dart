@@ -28,6 +28,21 @@ class _CourseScreenState extends State<CourseScreen> {
   void initState() {
     super.initState();
     _load();
+    // Progress changed somewhere (step completed, quiz passed): refresh.
+    CoursesModel.instance.addListener(_onProgress);
+  }
+
+  @override
+  void dispose() {
+    CoursesModel.instance.removeListener(_onProgress);
+    super.dispose();
+  }
+
+  bool _wasLoading = false;
+  void _onProgress() {
+    final loading = CoursesModel.instance.loading;
+    if (_wasLoading && !loading && mounted) _load();
+    _wasLoading = loading;
   }
 
   Future<void> _load() async {

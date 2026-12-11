@@ -159,7 +159,7 @@ class _StepScreenState extends State<StepScreen> {
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
           child: _ListenBar(url: audio, minutes: step['minutes']),
         ),
-      if (step['blocked_reason'] != null)
+      if (step['blocked_reason'] != null && _children(step).isEmpty)
         Container(
           width: double.infinity,
           margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
@@ -176,9 +176,27 @@ class _StepScreenState extends State<StepScreen> {
           html: step['html'] as String? ?? '',
           video: step['video'] as String?,
           webPath: step['web_path'] as String?,
+          children: _children(step),
+          onOpenStep: (id) {
+            for (final c in _children(step)) {
+              if ((c['id'] as num).toInt() == id) _go(c);
+            }
+          },
         ),
       ),
     ]);
+  }
+
+  List<Json> _children(Json step) => ((step['children'] as List?) ?? [])
+      .map((e) => Map<String, dynamic>.from(e as Map))
+      .toList();
+
+  /// First topic or quiz in this lesson that's open and not done.
+  Json? _firstOpenChild(Json step) {
+    for (final c in _children(step)) {
+      if (c['complete'] != true && c['locked'] != true) return c;
+    }
+    return null;
   }
 
   Widget _bottom(Json step, bool isQuiz) {
@@ -188,6 +206,7 @@ class _StepScreenState extends State<StepScreen> {
     final canComplete = step['can_complete'] == true;
 
     Widget side(String label, Json? target) => Expanded(
+          flex: 3,
           child: SizedBox(
             height: 50,
             child: OutlinedButton(
@@ -195,21 +214,24 @@ class _StepScreenState extends State<StepScreen> {
                 foregroundColor: Brand.navy,
                 side: const BorderSide(color: Brand.border, width: 1.5),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
               ),
               onPressed: target == null ? null : () => _go(target),
-              child: Text(label, maxLines: 1),
+              child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1)),
             ),
           ),
         );
+
+    final openChild = isQuiz ? null : _firstOpenChild(step);
+    final hasChildren = !isQuiz && _children(step).isNotEmpty;
 
     Widget middle;
     if (isQuiz) {
       middle = const SizedBox.shrink();
     } else if (done) {
       middle = Expanded(
-        flex: 13,
+        flex: 5,
         child: Container(
           height: 50,
           alignment: Alignment.center,
@@ -219,13 +241,14 @@ class _StepScreenState extends State<StepScreen> {
             Icon(Icons.check_circle_rounded, color: Brand.teal, size: 20),
             SizedBox(width: 6),
             Text('Completed',
-                style: TextStyle(color: Brand.teal, fontWeight: FontWeight.w700, fontSize: 15)),
+                style: TextStyle(color: Brand.teal, fontWeight: FontWeight.w700, fontSize: 14)),
           ]),
         ),
       );
-    } else {
+    } else if (hasChildren && !canComplete && openChild != null) {
+      final started = _children(step).any((c) => c['complete'] == true);
       middle = Expanded(
-        flex: 13,
+        flex: 5,
         child: SizedBox(
           height: 50,
           child: FilledButton.icon(
@@ -233,7 +256,27 @@ class _StepScreenState extends State<StepScreen> {
               backgroundColor: Brand.teal,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               padding: const EdgeInsets.symmetric(horizontal: 6),
-              textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+              textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+            ),
+            onPressed: () => _go(openChild),
+            icon: const Icon(Icons.play_arrow_rounded, size: 20),
+            label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(started ? 'Continue' : 'Start topics', maxLines: 1)),
+          ),
+        ),
+      );
+    } else {
+      middle = Expanded(
+        flex: 5,
+        child: SizedBox(
+          height: 50,
+          child: FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: Brand.teal,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
             ),
             onPressed: (!canComplete || _completing) ? null : _complete,
             icon: _completing
@@ -241,8 +284,9 @@ class _StepScreenState extends State<StepScreen> {
                     width: 18,
                     height: 18,
                     child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : const Icon(Icons.check_rounded, size: 20),
-            label: const Text('Mark complete', maxLines: 1),
+                : const Icon(Icons.check_rounded, size: 18),
+            label: const FittedBox(
+                fit: BoxFit.scaleDown, child: Text('Mark complete', maxLines: 1)),
           ),
         ),
       );
@@ -251,7 +295,7 @@ class _StepScreenState extends State<StepScreen> {
     return Container(
       decoration: const BoxDecoration(
           color: Colors.white, border: Border(top: BorderSide(color: Brand.line))),
-      padding: EdgeInsets.fromLTRB(14, 10, 14, 10 + MediaQuery.of(context).padding.bottom),
+      padding: EdgeInsets.fromLTRB(12, 10, 12, 10 + MediaQuery.of(context).padding.bottom),
       child: Row(children: [
         side('Previous', prev),
         if (!isQuiz) const SizedBox(width: 8),
@@ -449,11 +493,37 @@ class _ListenBarState extends State<_ListenBar> {
 /// The lesson's text, images and video, styled for the app.
 class _LessonContent extends StatelessWidget {
   const _LessonContent(
-      {super.key, required this.title, required this.html, this.video, this.webPath});
+      {super.key,
+      required this.title,
+      required this.html,
+      this.video,
+      this.webPath,
+      this.children = const [],
+      this.onOpenStep});
   final String title;
   final String html;
   final String? video;
   final String? webPath;
+  final List<Map<String, dynamic>> children;
+  final void Function(int stepId)? onOpenStep;
+
+  /// The lesson's topics and quizzes as tappable rows (iqapp://step/ID).
+  String _topics() {
+    if (children.isEmpty) return '';
+    final rows = StringBuffer();
+    for (final c in children) {
+      final done = c['complete'] == true;
+      final locked = c['locked'] == true;
+      final kind = c['type'] == 'quiz' ? 'Quiz' : 'Topic';
+      final cls = done ? 'done' : (locked ? 'locked' : 'open');
+      final mark = done ? '&#10003;' : (locked ? '' : '&#9654;');
+      rows.write('<a class="row $cls" href="iqapp://step/${c['id']}">'
+          '<span class="dot">$mark</span>'
+          '<span class="txt"><b>${_esc(c['title'] as String? ?? '')}</b>'
+          '<small>$kind${locked ? ' · locked' : ''}</small></span></a>');
+    }
+    return '<h2 class="tp">In this lesson</h2><div class="topics">$rows</div>';
+  }
 
   static String _esc(String s) => const HtmlEscape().convert(s);
 
@@ -489,7 +559,7 @@ class _LessonContent extends StatelessWidget {
 
   String _page() {
     final video = _videoEmbed(this.video);
-    final body = html.trim().isEmpty && video == null
+    final body = html.trim().isEmpty && video == null && children.isEmpty
         ? '<p class="empty">This lesson is best viewed on the website.</p>'
             '<p><a class="btn" href="${AppConfig.baseUrl}${webPath ?? ''}">Open lesson</a></p>'
         : html;
@@ -513,10 +583,27 @@ a{color:#347B7B;font-weight:700}
 .btn{display:inline-block;background:#347B7B;color:#fff;text-decoration:none;padding:12px 20px;border-radius:12px}
 .empty{color:#5A6478}
 .wp-block-buttons .wp-block-button__link{background:#347B7B;color:#fff;border-radius:12px}
+h2.tp{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#5A6478;margin:24px 0 8px}
+.topics{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:#F4F6F9;text-decoration:none;color:#182449;font-weight:400}
+.row.open{background:#E6F3F0}.row.locked{opacity:.6}
+.row .dot{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;border:2px solid #D5DBE6;color:#347B7B}
+.row.done .dot{background:#347B7B;border-color:#347B7B;color:#fff}.row.open .dot{border:2.5px solid #347B7B}
+.row .txt{display:flex;flex-direction:column;line-height:1.3}.row b{font-size:16px}.row small{font-size:12px;color:#5A6478}
 </style></head><body>
 <h1 class="t">${_esc(title)}</h1>
 ${video ?? ''}
 $body
+${_topics()}
+<script>
+document.querySelectorAll('img').forEach(function(i){
+  var lazy=i.getAttribute('data-lazy-src')||i.getAttribute('data-src');
+  if(lazy&&(!i.getAttribute('src')||i.getAttribute('src').indexOf('data:')===0)){i.src=lazy;}
+  function hide(){var f=i.closest('figure');(f||i).style.display='none';}
+  if(i.complete&&i.naturalWidth===0&&i.getAttribute('src')){hide();}
+  i.addEventListener('error',hide);
+});
+</script>
 </body></html>''';
   }
 
@@ -536,11 +623,17 @@ $body
         iframeAllowFullscreen: true,
         supportZoom: false,
         transparentBackground: true,
+        mixedContentMode: MixedContentMode.MIXED_CONTENT_COMPATIBILITY_MODE,
         isInspectable: kDebugMode,
       ),
       shouldOverrideUrlLoading: (controller, action) async {
         final uri = action.request.url;
         if (uri == null || !action.isForMainFrame) return NavigationActionPolicy.ALLOW;
+        if (uri.scheme == 'iqapp') {
+          final id = int.tryParse(uri.pathSegments.isNotEmpty ? uri.pathSegments.last : '');
+          if (id != null) onOpenStep?.call(id);
+          return NavigationActionPolicy.CANCEL;
+        }
         final tapped = isIOS
             ? action.navigationType == NavigationType.LINK_ACTIVATED
             : (action.hasGesture ?? false);

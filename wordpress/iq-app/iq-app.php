@@ -2,7 +2,7 @@
 /**
  * Plugin Name: IQ Training App
  * Description: Learner API for the IQ Training mobile app (sign in, courses, progress, mark complete, certificates) and app mode for pages the app opens.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Requires PHP: 7.4
  * Author: Mirshad Rahman
  *
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'IQAPP_VERSION', '1.0.0' );
+define( 'IQAPP_VERSION', '1.0.1' );
 define( 'IQAPP_NS', 'iq-app/v1' );
 define( 'IQAPP_TOKEN_DAYS', 180 );
 
@@ -419,7 +419,37 @@ function iqapp_step_html( $step_id ) {
 	$html = preg_replace( '/\[(ld_|learndash_|course_content|lesson_mark_complete|ld_navigation)[^\]]*\]/', '', $html );
 	$html = do_shortcode( shortcode_unautop( $html ) );
 	$html = wptexturize( $html );
-	return trim( $html );
+	return trim( iqapp_fix_images( $html ) );
+}
+
+/**
+ * Makes lesson images load in the app: real address instead of a lazy-load
+ * placeholder, https for this site's own files, and no srcset (its sizes can
+ * point at files that don't exist).
+ */
+function iqapp_fix_images( $html ) {
+	$html = preg_replace_callback(
+		'/<img\b[^>]*>/i',
+		function ( $m ) {
+			$tag = $m[0];
+			foreach ( array( 'data-lazy-src', 'data-src', 'data-original' ) as $attr ) {
+				if ( preg_match( '/\s' . $attr . '=(["\'])(.*?)\1/i', $tag, $lazy ) && '' !== trim( $lazy[2] ) ) {
+					$tag = preg_replace( '/\ssrc=(["\']).*?\1/i', '', $tag );
+					$tag = preg_replace( '/^<img\b/i', '<img src="' . esc_url( $lazy[2] ) . '"', $tag );
+					break;
+				}
+			}
+			$tag = preg_replace( '/\s(data-lazy-srcset|data-srcset|srcset|sizes|data-lazy-sizes)=(["\']).*?\2/i', '', $tag );
+			$tag = preg_replace( '/\sloading=(["\']).*?\1/i', '', $tag );
+			return $tag;
+		},
+		$html
+	);
+	$host = wp_parse_url( home_url(), PHP_URL_HOST );
+	$html = str_replace( array( 'http://' . $host, 'http://www.' . $host ), array( 'https://' . $host, 'https://' . $host ), $html );
+	// Relative /wp-content/... addresses.
+	$html = preg_replace( '/(src|href)=(["\'])\/(?!\/)/i', '$1=$2' . untrailingslashit( home_url() ) . '/', $html );
+	return $html;
 }
 
 function iqapp_audio_url( $step_id ) {
@@ -775,15 +805,19 @@ function iqapp_route_step( WP_REST_Request $r ) {
 	}
 
 	// A lesson only completes once its topics and quizzes are done.
-	$blocked = null;
-	if ( 'lesson' === $type && ! $node['complete'] ) {
+	$blocked  = null;
+	$children = array();
+	if ( 'lesson' === $type ) {
 		foreach ( $outline['lessons'] as $lesson ) {
 			if ( (int) $lesson['id'] === $step_id ) {
-				foreach ( $lesson['children'] as $child ) {
-					if ( ! $child['complete'] ) {
-						$blocked = 'Finish the topics in this lesson first.';
-						break;
-					}
+				$children = $lesson['children'];
+			}
+		}
+		if ( ! $node['complete'] ) {
+			foreach ( $children as $child ) {
+				if ( ! $child['complete'] ) {
+					$blocked = 'Finish the topics in this lesson first.';
+					break;
 				}
 			}
 		}
@@ -804,6 +838,7 @@ function iqapp_route_step( WP_REST_Request $r ) {
 			'web_path'        => iqapp_step_web_path( $step_id, $course_id ),
 			'position'        => $found['pos'],
 			'steps_total'     => count( $outline['flat'] ),
+			'children'        => $children,
 		),
 		'course_id'     => $course_id,
 		'course_title'  => iqapp_title( $course_id ),

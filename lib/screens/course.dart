@@ -156,7 +156,7 @@ class _CourseScreenState extends State<CourseScreen> {
             ),
           ),
           ..._outline(),
-          SliverToBoxAdapter(child: SizedBox(height: 24 + MediaQuery.of(context).padding.bottom)),
+          SliverToBoxAdapter(child: SizedBox(height: bottomGap(context, 24))),
         ]),
       ),
       ),
@@ -165,7 +165,7 @@ class _CourseScreenState extends State<CourseScreen> {
           : Container(
               color: Colors.white,
               padding: EdgeInsets.fromLTRB(
-                  20, 12, 20, 12 + MediaQuery.of(context).padding.bottom),
+                  20, 12, 20, bottomGap(context, 12)),
               child: PrimaryButton(
                 pct == 0 ? 'Start course' : 'Resume',
                 icon: Icons.play_arrow_rounded,

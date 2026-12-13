@@ -118,7 +118,7 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
     return Scaffold(
       backgroundColor: Brand.bg,
       appBar: AppBar(title: const Text('Account details'), backgroundColor: Brand.bg),
-      body: ListView(padding: EdgeInsets.fromLTRB(20, 4, 20, 32 + MediaQuery.of(context).padding.bottom), children: [
+      body: ListView(padding: EdgeInsets.fromLTRB(20, 4, 20, bottomGap(context, 32)), children: [
         AppCard(
           child: Row(children: [
             CircleAvatar(

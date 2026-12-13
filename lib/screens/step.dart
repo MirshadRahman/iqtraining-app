@@ -310,7 +310,7 @@ class _StepScreenState extends State<StepScreen> {
     return Container(
       decoration: const BoxDecoration(
           color: Colors.white, border: Border(top: BorderSide(color: Brand.line))),
-      padding: EdgeInsets.fromLTRB(12, 10, 12, 10 + MediaQuery.of(context).padding.bottom),
+      padding: EdgeInsets.fromLTRB(12, 10, 12, bottomGap(context, 10)),
       child: Row(children: [
         side('Previous', prev),
         if (!isQuiz) const SizedBox(width: 8),
@@ -331,7 +331,7 @@ class _QuizIntro extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final done = step['complete'] == true;
-    return ListView(padding: EdgeInsets.fromLTRB(24, 24, 24, 32 + MediaQuery.of(context).padding.bottom), children: [
+    return ListView(padding: EdgeInsets.fromLTRB(24, 24, 24, bottomGap(context, 32)), children: [
       const SizedBox(height: 24),
       Center(
         child: Container(

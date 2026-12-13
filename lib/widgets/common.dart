@@ -330,3 +330,13 @@ class StatusBarScrim extends StatelessWidget {
     );
   }
 }
+
+/// Space to leave at the bottom of a scrolling screen so its last button
+/// clears the phone's navigation bar (3-button or gesture), plus a margin.
+double bottomGap(BuildContext context, [double extra = 32]) {
+  final mq = MediaQuery.of(context);
+  final nav = [mq.viewPadding.bottom, mq.padding.bottom, mq.systemGestureInsets.bottom]
+      .reduce((a, b) => a > b ? a : b);
+  // Some Android builds report 0 while still drawing the bar over the app.
+  return (nav < 24 ? 48 : nav) + extra;
+}

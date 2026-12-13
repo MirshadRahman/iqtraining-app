@@ -261,7 +261,7 @@ class _NewHelpRequestScreenState extends State<NewHelpRequestScreen> {
     return Scaffold(
       backgroundColor: Brand.bg,
       appBar: AppBar(title: const Text('New request'), backgroundColor: Brand.bg),
-      body: ListView(padding: EdgeInsets.fromLTRB(20, 8, 20, 32 + MediaQuery.of(context).padding.bottom), children: [
+      body: ListView(padding: EdgeInsets.fromLTRB(20, 8, 20, bottomGap(context, 32)), children: [
         const Text('What do you need help with?',
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
         const SizedBox(height: 14),
@@ -486,7 +486,7 @@ class _HelpThreadScreenState extends State<HelpThreadScreen> {
         Container(
           color: Colors.white,
           padding: EdgeInsets.fromLTRB(
-              12, 8, 8, 8 + MediaQuery.of(context).padding.bottom),
+              12, 8, 8, MediaQuery.of(context).viewInsets.bottom > 0 ? 8 : bottomGap(context, 8)),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             if (status == 'resolved')
               const Padding(

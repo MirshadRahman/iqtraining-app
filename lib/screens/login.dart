@@ -90,7 +90,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ]),
           ),
           Padding(
-            padding: EdgeInsets.fromLTRB(28, 28, 28, 28 + MediaQuery.of(context).padding.bottom),
+            padding: EdgeInsets.fromLTRB(28, 28, 28, bottomGap(context, 28)),
             child: AutofillGroup(
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 const Text('Email', style: TextStyle(fontWeight: FontWeight.w700)),

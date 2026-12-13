@@ -20,7 +20,8 @@ class HomeScreen extends StatelessWidget {
       listenable: model,
       builder: (context, _) {
         final top = MediaQuery.of(context).padding.top;
-        return RefreshIndicator(
+        return StatusBarScrim(
+          child: RefreshIndicator(
           color: Brand.teal,
           onRefresh: model.load,
           child: ListView(padding: EdgeInsets.zero, children: [
@@ -43,6 +44,7 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
           ]),
+        ),
         );
       },
     );

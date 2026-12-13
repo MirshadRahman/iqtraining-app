@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../config.dart';
 
@@ -303,6 +304,28 @@ class CourseTile extends StatelessWidget {
           decoration: const BoxDecoration(color: Brand.mintSoft, shape: BoxShape.circle),
           child: const Icon(Icons.chevron_right_rounded, color: Brand.teal),
         ),
+      ]),
+    );
+  }
+}
+
+/// Keeps scrolling content from showing through the phone's status bar:
+/// a solid strip the height of the status bar, with light or dark icons.
+class StatusBarScrim extends StatelessWidget {
+  const StatusBarScrim({super.key, required this.child, this.color = Brand.navy});
+  final Widget child;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.of(context).padding.top;
+    final dark = color.computeLuminance() < .5;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+          .copyWith(statusBarColor: Colors.transparent),
+      child: Stack(children: [
+        Positioned.fill(child: child),
+        Positioned(top: 0, left: 0, right: 0, height: top, child: ColoredBox(color: color)),
       ]),
     );
   }

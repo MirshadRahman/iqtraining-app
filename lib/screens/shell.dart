@@ -10,6 +10,7 @@ import 'certificates.dart';
 import 'courses.dart';
 import 'help.dart';
 import 'home.dart';
+import '../widgets/common.dart';
 import '../widgets/line_icon.dart';
 
 /// Lets a tab switch to another tab ("See all" on Home).
@@ -97,10 +98,10 @@ class _ShellState extends State<Shell> {
           backgroundColor: Brand.bg,
           body: IndexedStack(index: _tab, children: [
             tab(0, () => const HomeScreen()),
-            tab(1, () => const CoursesScreen()),
-            tab(2, () => const CertificatesScreen()),
-            tab(3, () => const HelpScreen()),
-            tab(4, () => const AccountScreen()),
+            tab(1, () => const StatusBarScrim(color: Brand.bg, child: CoursesScreen())),
+            tab(2, () => const StatusBarScrim(color: Brand.bg, child: CertificatesScreen())),
+            tab(3, () => const StatusBarScrim(color: Brand.bg, child: HelpScreen())),
+            tab(4, () => const StatusBarScrim(color: Brand.bg, child: AccountScreen())),
           ]),
           bottomNavigationBar: NavigationBarTheme(
             data: NavigationBarThemeData(

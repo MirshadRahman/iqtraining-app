@@ -108,7 +108,8 @@ class _CourseScreenState extends State<CourseScreen> {
 
     return Scaffold(
       backgroundColor: Brand.bg,
-      body: RefreshIndicator(
+      body: StatusBarScrim(
+        child: RefreshIndicator(
         color: Brand.teal,
         onRefresh: _load,
         child: CustomScrollView(slivers: [
@@ -157,6 +158,7 @@ class _CourseScreenState extends State<CourseScreen> {
           ..._outline(),
           const SliverToBoxAdapter(child: SizedBox(height: 24)),
         ]),
+      ),
       ),
       bottomNavigationBar: (_data == null || next == null)
           ? null

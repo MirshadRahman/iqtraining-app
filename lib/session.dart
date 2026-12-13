@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'api.dart';
+import 'prefs.dart';
 
 /// Who is signed in. The app rebuilds from here when it changes.
 class Session extends ChangeNotifier {
@@ -19,6 +20,7 @@ class Session extends ChangeNotifier {
       user = null;
       notifyListeners();
     };
+    await Prefs.instance.load();
     await api.loadToken();
     if (api.hasToken) {
       try {

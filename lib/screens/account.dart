@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../api.dart';
 import '../config.dart';
 import '../courses_model.dart';
+import '../prefs.dart';
 import '../session.dart';
 import '../widgets/common.dart';
+import 'account_details.dart';
 import 'web_page.dart';
 
 class AccountScreen extends StatefulWidget {
@@ -29,6 +31,47 @@ class _AccountScreenState extends State<AccountScreen> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  Future<void> _pickLanguage() async {
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: Colors.white,
+      builder: (ctx) => SafeArea(
+        child: SizedBox(
+          height: MediaQuery.of(ctx).size.height * .7,
+          child: Column(children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 0, 20, 4),
+              child: Text('Lesson language',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            ),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text(
+                  'Lessons and quizzes are translated automatically. Buttons and read-aloud stay in English.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Brand.muted, fontSize: 13, height: 1.4)),
+            ),
+            Expanded(
+              child: ListView(children: [
+                for (final (code, name) in lessonLanguages)
+                  ListTile(
+                    title: Text(name),
+                    trailing: code == Prefs.instance.language
+                        ? const Icon(Icons.check_rounded, color: Brand.teal)
+                        : null,
+                    onTap: () => Navigator.of(ctx).pop(code),
+                  ),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+    );
+    if (picked != null) await Prefs.instance.setLanguage(picked);
   }
 
   Future<void> _signOut() async {
@@ -103,8 +146,8 @@ class _AccountScreenState extends State<AccountScreen> {
               padding: EdgeInsets.zero,
               child: Column(children: [
                 _row(Icons.key_outlined, 'Email and password',
-                    onTap: () => WebPageScreen.open(
-                        context, 'Account details', AppConfig.accountPath)),
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => const AccountDetailsScreen()))),
                 const Divider(height: 1, color: Brand.line),
                 _row(Icons.receipt_long_outlined, 'Orders and invoices',
                     onTap: () =>
@@ -115,7 +158,8 @@ class _AccountScreenState extends State<AccountScreen> {
             const SectionLabel('Preferences'),
             AppCard(
               padding: EdgeInsets.zero,
-              child: SwitchListTile(
+              child: Column(children: [
+                SwitchListTile(
                 secondary: const Icon(Icons.record_voice_over_outlined, color: Brand.teal),
                 title: const Text('Read lessons aloud', style: TextStyle(fontSize: 15)),
                 subtitle: const Text('Shows a Listen bar on lessons that have audio'),
@@ -123,6 +167,19 @@ class _AccountScreenState extends State<AccountScreen> {
                 activeTrackColor: Brand.teal,
                 onChanged: _saving ? null : _setReadAloud,
               ),
+                const Divider(height: 1, color: Brand.line),
+                ListenableBuilder(
+                  listenable: Prefs.instance,
+                  builder: (context, _) => ListTile(
+                    minTileHeight: 60,
+                    leading: const Icon(Icons.translate_rounded, color: Brand.teal),
+                    title: const Text('Lesson language', style: TextStyle(fontSize: 15)),
+                    subtitle: Text(Prefs.instance.languageName),
+                    trailing: const Icon(Icons.chevron_right_rounded, color: Brand.muted),
+                    onTap: _pickLanguage,
+                  ),
+                ),
+              ]),
             ),
             const SizedBox(height: 24),
             SizedBox(

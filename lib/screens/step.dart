@@ -11,6 +11,7 @@ import '../api.dart';
 import '../config.dart';
 import '../courses_model.dart';
 import '../link_policy.dart';
+import '../prefs.dart';
 import '../widgets/common.dart';
 import 'web_page.dart';
 
@@ -571,6 +572,17 @@ class _LessonContent extends StatelessWidget {
     return '<video controls playsinline preload="metadata" src="${_esc(s)}"></video>';
   }
 
+  /// Google Translate for the chosen lesson language (same as the website).
+  static String _translator() {
+    final lang = Prefs.instance.language;
+    if (lang == 'en') return '';
+    return '''<div id="gt" style="display:none"></div>
+<style>.skiptranslate,.goog-te-banner-frame,#goog-gt-tt,.goog-te-balloon-frame{display:none!important}
+body{top:0!important;position:static!important}font{background:none!important;box-shadow:none!important}</style>
+<script>function gtInit(){new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:'$lang',autoDisplay:false},'gt');}</script>
+<script src="https://translate.google.com/translate_a/element.js?cb=gtInit"></script>''';
+  }
+
   String _page() {
     final video = _videoEmbed(this.video);
     final body = html.trim().isEmpty && video == null && children.isEmpty
@@ -608,6 +620,7 @@ h2.tp{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#5A6478
 ${video ?? ''}
 $body
 ${_topics()}
+${_translator()}
 <script>
 document.querySelectorAll('img').forEach(function(i){
   var lazy=i.getAttribute('data-lazy-src')||i.getAttribute('data-src');

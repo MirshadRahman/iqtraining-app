@@ -151,6 +151,19 @@ class Api {
 
   Future<Json> certificates() => get('/certificates');
 
+  Future<Json> changeEmail(String email, String password) async =>
+      Map<String, dynamic>.from(
+          (await post('/account/email', {'email': email, 'password': password}))['user']
+              as Map);
+
+  /// Other devices are signed out; this one gets a fresh token.
+  Future<void> changePassword(String current, String next) async {
+    final res = await post('/account/password',
+        {'current_password': current, 'new_password': next});
+    final token = res['token'] as String?;
+    if (token != null) await _saveToken(token);
+  }
+
   // Help & support (same tickets as the dashboard's Help page).
   Future<Json> helpRequests() => get('/help/requests');
   Future<Json> helpRequest(int id) => get('/help/requests/$id');

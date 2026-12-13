@@ -2,7 +2,7 @@
 /**
  * Plugin Name: IQ Training App
  * Description: Learner API for the IQ Training mobile app (sign in, courses, progress, mark complete, certificates) and app mode for pages the app opens.
- * Version: 1.0.3
+ * Version: 1.0.4
  * Requires PHP: 7.4
  * Author: Mirshad Rahman
  *
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'IQAPP_VERSION', '1.0.3' );
+define( 'IQAPP_VERSION', '1.0.4' );
 define( 'IQAPP_NS', 'iq-app/v1' );
 define( 'IQAPP_TOKEN_DAYS', 180 );
 
@@ -794,6 +794,114 @@ add_action(
 		);
 	}
 );
+
+/* -------------------------------------------------------------------------
+ * Account details: email and password, each confirmed with the current
+ * password. A new password signs every other device out; this app gets a
+ * fresh token back so it stays signed in.
+ * ---------------------------------------------------------------------- */
+
+add_action(
+	'rest_api_init',
+	function () {
+		register_rest_route(
+			IQAPP_NS,
+			'/account/email',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => 'iqapp_must_login',
+				'callback'            => 'iqapp_route_email',
+			)
+		);
+		register_rest_route(
+			IQAPP_NS,
+			'/account/password',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => 'iqapp_must_login',
+				'callback'            => 'iqapp_route_password',
+			)
+		);
+	}
+);
+
+function iqapp_check_current_password( $user, $password ) {
+	$key   = 'iqapp_pw_' . $user->ID;
+	$tries = (int) get_transient( $key );
+	if ( $tries >= 5 ) {
+		return iqapp_err( 'iqapp_slow_down', 'Too many attempts. Please wait 15 minutes and try again.', 429 );
+	}
+	if ( '' === (string) $password || ! wp_check_password( (string) $password, $user->user_pass, $user->ID ) ) {
+		set_transient( $key, $tries + 1, 15 * MINUTE_IN_SECONDS );
+		return iqapp_err( 'iqapp_bad_password', 'Your current password isn\'t right.', 403 );
+	}
+	delete_transient( $key );
+	return true;
+}
+
+function iqapp_route_email( WP_REST_Request $r ) {
+	$user  = wp_get_current_user();
+	$email = sanitize_email( (string) $r->get_param( 'email' ) );
+	if ( ! is_email( $email ) ) {
+		return iqapp_err( 'iqapp_bad_email', 'Enter a valid email address.', 400 );
+	}
+	if ( strtolower( $email ) === strtolower( $user->user_email ) ) {
+		return array( 'user' => iqapp_user_payload( $user ) );
+	}
+	$ok = iqapp_check_current_password( $user, $r->get_param( 'password' ) );
+	if ( is_wp_error( $ok ) ) {
+		return $ok;
+	}
+	$other = email_exists( $email );
+	if ( $other && (int) $other !== (int) $user->ID ) {
+		return iqapp_err( 'iqapp_email_taken', 'Another account already uses that email.', 409 );
+	}
+	$res = wp_update_user(
+		array(
+			'ID'         => $user->ID,
+			'user_email' => $email,
+		)
+	);
+	if ( is_wp_error( $res ) ) {
+		return iqapp_err( 'iqapp_email_failed', $res->get_error_message(), 400 );
+	}
+	// Keep the WooCommerce billing email in step, as the dashboard page does.
+	if ( get_user_meta( $user->ID, 'billing_email', true ) ) {
+		update_user_meta( $user->ID, 'billing_email', $email );
+	}
+	clean_user_cache( $user->ID );
+	return array( 'user' => iqapp_user_payload( get_userdata( $user->ID ) ) );
+}
+
+function iqapp_route_password( WP_REST_Request $r ) {
+	$user = wp_get_current_user();
+	$new  = (string) $r->get_param( 'new_password' );
+	$ok   = iqapp_check_current_password( $user, $r->get_param( 'current_password' ) );
+	if ( is_wp_error( $ok ) ) {
+		return $ok;
+	}
+	if ( strlen( $new ) < 8 ) {
+		return iqapp_err( 'iqapp_weak', 'Use at least 8 characters for your new password.', 400 );
+	}
+	if ( wp_check_password( $new, $user->user_pass, $user->ID ) ) {
+		return iqapp_err( 'iqapp_same', 'Your new password is the same as the current one.', 400 );
+	}
+	$res = wp_update_user(
+		array(
+			'ID'        => $user->ID,
+			'user_pass' => $new,
+		)
+	);
+	if ( is_wp_error( $res ) ) {
+		return iqapp_err( 'iqapp_pw_failed', $res->get_error_message(), 400 );
+	}
+	// profile_update cleared every app token; give this device a new one.
+	delete_user_meta( $user->ID, '_iq_app_tokens' );
+	return array(
+		'ok'    => true,
+		'token' => iqapp_issue_token( $user->ID, 'Android app' ),
+	);
+}
 
 function iqapp_route_login( WP_REST_Request $r ) {
 	$login    = trim( (string) $r->get_param( 'username' ) );

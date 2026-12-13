@@ -12,13 +12,6 @@ import 'step.dart';
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
-  String _greeting() {
-    final h = DateTime.now().hour;
-    if (h < 12) return 'Good morning';
-    if (h < 18) return 'Good afternoon';
-    return 'Good evening';
-  }
-
   @override
   Widget build(BuildContext context) {
     final model = CoursesModel.instance;
@@ -37,11 +30,7 @@ class HomeScreen extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Logo(size: 22),
                 const SizedBox(height: 18),
-                Text(_greeting(),
-                    style: const TextStyle(
-                        color: Brand.mint, fontSize: 14, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 2),
-                Text(name.isEmpty ? 'Welcome back' : 'Hi $name',
+                Text(name.isEmpty ? 'Hi there' : 'Hi, $name',
                     style: const TextStyle(
                         color: Colors.white, fontSize: 28, fontWeight: FontWeight.w700)),
               ]),

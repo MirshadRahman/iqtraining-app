@@ -261,7 +261,7 @@ class _NewHelpRequestScreenState extends State<NewHelpRequestScreen> {
     return Scaffold(
       backgroundColor: Brand.bg,
       appBar: AppBar(title: const Text('New request'), backgroundColor: Brand.bg),
-      body: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 24), children: [
+      body: ListView(padding: EdgeInsets.fromLTRB(20, 8, 20, 32 + MediaQuery.of(context).padding.bottom), children: [
         const Text('What do you need help with?',
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
         const SizedBox(height: 14),

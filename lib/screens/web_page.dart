@@ -35,7 +35,7 @@ class WebPageScreen extends StatelessWidget {
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
-      body: WebPageView(path: path),
+      body: SafeArea(top: false, child: WebPageView(path: path)),
     );
   }
 }

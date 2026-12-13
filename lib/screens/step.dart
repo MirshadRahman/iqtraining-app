@@ -331,7 +331,7 @@ class _QuizIntro extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final done = step['complete'] == true;
-    return ListView(padding: const EdgeInsets.all(24), children: [
+    return ListView(padding: EdgeInsets.fromLTRB(24, 24, 24, 32 + MediaQuery.of(context).padding.bottom), children: [
       const SizedBox(height: 24),
       Center(
         child: Container(

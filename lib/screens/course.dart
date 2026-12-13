@@ -156,7 +156,7 @@ class _CourseScreenState extends State<CourseScreen> {
             ),
           ),
           ..._outline(),
-          const SliverToBoxAdapter(child: SizedBox(height: 24)),
+          SliverToBoxAdapter(child: SizedBox(height: 24 + MediaQuery.of(context).padding.bottom)),
         ]),
       ),
       ),

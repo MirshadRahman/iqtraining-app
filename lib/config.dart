@@ -51,8 +51,18 @@ class AppConfig {
       '.elementor-location-header,.elementor-location-footer,'
       '#masthead,header.site-header,footer.site-footer,#iqa-chat,'
       '#gt_float_wrapper,.iqd-tabbar,.iqd-mbar,#cmplz-cookiebanner-container,'
-      '.cmplz-cookiebanner,#cmplz-manage-consent,.cmplz-manage-consent'
-      '{display:none!important}';
+      '.cmplz-cookiebanner,#cmplz-manage-consent,.cmplz-manage-consent,'
+      // LearnDash focus-mode header (menu, progress, exit, avatar), its
+      // sidebar and the WP admin bar: the app has its own top bar.
+      '#ld-focus-header,.ld-focus-header,#ld-focus-sidebar,.ld-focus-sidebar,'
+      '#wpadminbar,'
+      // Quiz review: the coloured answer cards already show right/wrong, so
+      // drop the overlapping "Correct"/"Incorrect" labels and response boxes.
+      '.ld-quiz-question-item__status,.wpProQuiz_response'
+      '{display:none!important}'
+      'html{margin-top:0!important}'
+      'body.ld-in-focus-mode .ld-focus .ld-focus-main{margin:0!important;padding-top:0!important}'
+      'body.ld-in-focus-mode #ld-focus-content{padding-top:16px!important}';
 }
 
 /// IQ Training brand colours.

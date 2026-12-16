@@ -171,6 +171,7 @@ class _CertCard extends StatelessWidget {
         const SizedBox(height: 12),
         Row(children: [
           Expanded(
+            flex: 2,
             child: SizedBox(
               height: 44,
               child: OutlinedButton.icon(
@@ -178,11 +179,14 @@ class _CertCard extends StatelessWidget {
                   foregroundColor: Brand.navy,
                   side: const BorderSide(color: Brand.border, width: 1.5),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
                 ),
                 onPressed: () => WebPageScreen.open(context, 'Certificate',
                     cert['pdf_path'] as String? ?? printPath),
                 icon: const Icon(Icons.download_rounded, size: 18),
-                label: const Text('PDF', style: TextStyle(fontWeight: FontWeight.w700)),
+                label: const Text('PDF',
+                    maxLines: 1, softWrap: false,
+                    style: TextStyle(fontWeight: FontWeight.w700)),
               ),
             ),
           ),
@@ -195,13 +199,17 @@ class _CertCard extends StatelessWidget {
                 style: FilledButton.styleFrom(
                   backgroundColor: Brand.navy,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
                 ),
                 onPressed: status == 'valid'
                     ? () => WebPageScreen.open(context, 'Printed certificate', printPath)
                     : null,
                 icon: const Icon(Icons.print_outlined, size: 18),
-                label: const Text('Order printed copy',
-                    style: TextStyle(fontWeight: FontWeight.w700)),
+                label: const FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text('Order printed copy',
+                      maxLines: 1, style: TextStyle(fontWeight: FontWeight.w700)),
+                ),
               ),
             ),
           ),

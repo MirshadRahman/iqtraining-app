@@ -171,6 +171,10 @@ class _WebPageViewState extends State<WebPageView> {
               source: styleScript,
               injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
             ),
+            UserScript(
+              source: AppConfig.quizCleanupJs,
+              injectionTime: UserScriptInjectionTime.AT_DOCUMENT_END,
+            ),
           ]),
           onWebViewCreated: (c) => _web = c,
           shouldOverrideUrlLoading: _onNavigate,
